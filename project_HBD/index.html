@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBD_Namkhing</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit&family=Nunito&family=Prompt&display=swap" rel="stylesheet">
+<style>
+  /* ---------- พื้นฐาน ---------- */
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5dc;
+    font-family: 'Kanit','Prompt','Nunito',sans-serif;
+    color: #5a3e2b;
+    text-align: center;
+  }
+
+  .hidden { display: none; }
+  .fade-in { animation: fadeIn 1.5s ease-in forwards; }
+  .fade-out { animation: fadeOut 1.5s ease-out forwards; }
+
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes fadeOut { from { opacity:1; } to { opacity:0; } }
+
+  /* ---------- ปุ่ม ---------- */
+  button {
+    background-color: #8f9779;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    margin-top: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { background-color: #c9a66b; }
+
+  /* ---------- ขนาดเค้ก ---------- */
+  #cake img { width: 300px; margin: 15px auto; display: block; }
+
+  /* ---------- สไลด์โชว์ ---------- */
+  .slideshow-container { text-align: center; margin-top: 20px; }
+  .slide { display: none; margin: 10px auto; border-radius: 15px; }
+
+  .slide-small { width: 35%; max-width: 250px; display: block; margin: 10px auto; }
+  .slide-normal { width: 80%; max-width: 600px; display: block; margin: 10px auto; }
+
+  /* ---------- ข้อความใหญ่ขึ้น ---------- */
+  #message p { font-size: 28px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<!-- ================== หน้าถามชื่อ ================== -->
+<div id="step1">
+  <h2 style="font-size:32px;">สวัสดี คุณชื่ออะไร?</h2>
+  <input type="text" id="nameInput" placeholder="กรอกชื่อของคุณ">
+  <br>
+  <button onclick="saveName()">ตกลง</button>
+</div>
+
+<!-- ================== หน้าถามวันเกิด ================== -->
+<div id="step2" class="hidden">
+  <h2 id="askBirthday" style="font-size:32px;"></h2>
+  <input type="number" id="birthInput" placeholder="กรอกวันเกิด (ตัวเลข)">
+  <br>
+  <button onclick="saveBirthday()">ตกลง</button>
+</div>
+
+<!-- ================== หน้าพาไปเป่าเค้ก ================== -->
+<div id="step3" class="hidden">
+  <h2 style="font-size:32px;">คุณเองสินะ! คนที่ฉันต้องพามาเป่าเค้กวันเกิด</h2>
+  <button onclick="goToCake()">ไปกันเลย</button>
+</div>
+
+<!-- ================== ฉากเค้ก ================== -->
+<div id="cake" class="hidden">
+  <h2 style="font-size:32px;">นี่คือเค้กของคุณ เป่าเทียนเลย 🎂</h2>
+  <img id="cakeImg" src="cake_with_candle.png" alt="Birthday Cake">
+  <br>
+  <button onclick="blowCandle()">เป่าเทียน</button>
+</div>
+
+<!-- ================== ข้อความอวยพร ================== -->
+<div id="message" class="hidden"></div>
+
+<!-- ================== สไลด์โชว์ ================== -->
+<div id="slideshow" class="hidden">
+  <div class="slideshow-container">
+    <!-- สไลด์เล็ก 1-6 -->
+    <img src="p1.jpg" class="slide slide-small" alt="Slide 1">
+    <img src="p2.jpg" class="slide slide-small" alt="Slide 2">
+    <img src="p3.jpg" class="slide slide-small" alt="Slide 3">
+    <img src="p5.jpg" class="slide slide-small" alt="Slide 5">
+    <img src="p6.jpg" class="slide slide-small" alt="Slide 6">
+
+    <!-- สไลด์ใหญ่ 7-10 -->
+    <img src="p7.jpg" class="slide slide-normal" alt="Slide 7">
+    <img src="p8.jpeg" class="slide slide-normal" alt="Slide 8">
+    <img src="p9.jpeg" class="slide slide-normal" alt="Slide 9">
+    <img src="p10.jpeg" class="slide slide-normal" alt="Slide 10">
+  </div>
+  <audio id="bgm" src="Music.mp3" autoplay loop></audio>
+</div>
+
+<script>
+let playerName = "";
+let slideIndex = 0;
+
+const bgm = document.getElementById('bgm');
+bgm.volume = 0.3; // เริ่มเพลงเสียงเบาตั้งแต่หน้าแรก
+
+// ---------- ฟังก์ชันเก็บชื่อ ----------
+function saveName(){
+  const name = document.getElementById('nameInput').value;
+  if(name){
+    playerName = name;
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('askBirthday').innerText = `อืมม… ${playerName} ใช่ไหม? งั้นบอกหน่อยสิ คุณเกิดวันที่เท่าไหร่?`;
+    document.getElementById('step2').classList.remove('hidden');
+  }
+}
+
+// ---------- ฟังก์ชันเก็บวันเกิด ----------
+function saveBirthday(){
+  const birth = document.getElementById('birthInput').value;
+  if(birth){
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.remove('hidden');
+  }
+}
+
+// ---------- ฟังก์ชันไปหน้าเค้ก ----------
+function goToCake(){
+  document.getElementById('step3').classList.add('hidden');
+  document.getElementById('cake').classList.remove('hidden');
+}
+
+// ---------- ฟังก์ชันเป่าเทียน ----------
+function blowCandle(){
+  document.getElementById('cakeImg').src = "cake_no_candle.png";
+  document.getElementById('cake').classList.add('hidden');
+  showMessages();
+}
+
+// ---------- ฟังก์ชันข้อความอวยพร ----------
+function showMessages(){
+  const msgDiv = document.getElementById('message');
+  msgDiv.classList.remove('hidden');
+
+  // เริ่มเพิ่มเสียงเพลงให้ค่อย ๆ ดัง
+  let vol = bgm.volume;
+  const fadeInVol = setInterval(()=>{
+    if(vol < 0.5){
+      vol += 0.01;
+      bgm.volume = vol;
+    } else {
+      clearInterval(fadeInVol);
+    }
+  }, 100);
+
+  const messages = [
+    "ก่อนจะไป...มีคนฝากมาบอกว่า…",
+    "สุขสันต์วันเกิด ไอเด็ก! 🎉",
+    "โตแล้วเพลา ๆ บ้าง จะหมดตัวแล้วเว้ย",
+    "ตั้งใจเรียนด้วยหละ!"
+  ];
+  let i=0;
+  function showNext(){
+    if(i<messages.length){
+      const line = document.createElement('p');
+      line.innerText = messages[i];
+      line.classList.add('fade-in');
+      msgDiv.appendChild(line);
+      i++;
+      setTimeout(showNext,2000);
+    } else {
+      setTimeout(startSlideshow,3000);
+    }
+  }
+  showNext();
+}
+
+// ---------- ฟังก์ชันสไลด์โชว์ ----------
+function startSlideshow(){
+  document.getElementById('message').classList.add('hidden');
+  document.getElementById('slideshow').classList.remove('hidden');
+  slideIndex = 0;
+  showSlides();
+}
+
+function showSlides(){
+  const slides = document.getElementsByClassName('slide');
+  for(let i=0;i<slides.length;i++) slides[i].style.display="none";
+
+  slides[slideIndex].style.display="block";
+  slideIndex++;
+
+  if(slideIndex<slides.length){
+    setTimeout(showSlides,3000);
+  } else {
+    setTimeout(()=>{
+      document.getElementById('slideshow').classList.add('hidden');
+      const msgDiv = document.getElementById('message');
+      msgDiv.innerHTML = `<p class="fade-in" style="font-size:36px;">Good Luck! 🍀</p>`;
+      msgDiv.classList.remove('hidden');
+    },3000);
+  }
+}
+</script>
+</body>
+</html>
